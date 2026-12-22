@@ -2,7 +2,9 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# ---------------- PAGE CONFIGURATION ----------------
+# =====================================================
+# PAGE CONFIGURATION
+# =====================================================
 
 st.set_page_config(
     page_title="Thyroid Disease Prediction",
@@ -10,23 +12,26 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- LOAD MODEL ----------------
+# =====================================================
+# LOAD TRAINED MODEL
+# =====================================================
 
 model = joblib.load("thyroid_rf_model.pkl")
 selected_features = joblib.load("selected_features.pkl")
 
-# ---------------- CUSTOM CSS ----------------
+# =====================================================
+# CUSTOM CSS
+# =====================================================
 
 st.markdown("""
 <style>
+
+/* Main Background */
 .stApp {
     background-color: #f7fbff;
 }
 
-header {
-    background-color: transparent !important;
-}
-
+/* Header */
 .main-title {
     color: #123b5d;
     font-size: 36px;
@@ -42,13 +47,21 @@ header {
     margin-bottom: 30px;
 }
 
+/* Section Heading */
 .section-title {
     color: #176b87;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 650;
     margin-bottom: 15px;
 }
 
+/* Input Labels */
+label {
+    color: #123b5d !important;
+    font-weight: 500 !important;
+}
+
+/* Predict Button */
 div.stButton > button {
     background: linear-gradient(90deg, #087eaa, #16a6a1);
     color: white;
@@ -57,6 +70,7 @@ div.stButton > button {
     padding: 12px 25px;
     font-weight: 600;
     width: 100%;
+    font-size: 16px;
 }
 
 div.stButton > button:hover {
@@ -64,6 +78,7 @@ div.stButton > button:hover {
     color: white;
 }
 
+/* Result Card */
 .result-card {
     background-color: white;
     border-left: 6px solid #16a6a1;
@@ -73,27 +88,35 @@ div.stButton > button:hover {
     box-shadow: 0 3px 15px rgba(0,0,0,0.07);
 }
 
+/* Result Category */
 .result-category {
     color: #087eaa;
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 750;
+    margin-bottom: 10px;
 }
 
-.result-description {
-    color: #526b7c;
-    font-size: 16px;
-    line-height: 1.6;
-}
-
+/* Class Number */
 .class-label {
     color: #176b87;
     font-size: 17px;
     font-weight: 600;
 }
+
+/* Description */
+.result-description {
+    color: #526b7c;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- HEADER ----------------
+# =====================================================
+# HEADER
+# =====================================================
 
 st.markdown(
     '<div class="main-title">🩺 Thyroid Disease Prediction</div>',
@@ -107,7 +130,9 @@ st.markdown(
 
 st.divider()
 
-# ---------------- INPUT SECTION ----------------
+# =====================================================
+# PATIENT INPUT SECTION
+# =====================================================
 
 st.markdown(
     '<div class="section-title">Enter Patient Information</div>',
@@ -117,6 +142,7 @@ st.markdown(
 col1, col2 = st.columns(2)
 
 with col1:
+
     age = st.number_input(
         "Age",
         min_value=1,
@@ -146,6 +172,7 @@ with col1:
     )
 
 with col2:
+
     tt4 = st.number_input(
         "TT4 Level",
         min_value=0.0,
@@ -170,11 +197,13 @@ with col2:
 
 st.write("")
 
-# ---------------- PREDICTION ----------------
+# =====================================================
+# PREDICTION
+# =====================================================
 
 if st.button("Predict Thyroid Category"):
 
-    # Build input using the original training column indexes.
+    # Create input dataframe
     input_data = pd.DataFrame([{
         16: tsh,
         20: fti,
@@ -185,57 +214,65 @@ if st.button("Predict Thyroid Category"):
         2: 1 if thyroxine == "Yes" else 0
     }])
 
-    # Keep the exact feature order used during training.
+    # Arrange features in training order
     input_data = input_data[selected_features]
 
+    # Predict
     prediction = int(model.predict(input_data)[0])
 
-    # UCI ann-thyroid class mapping
+    # Category descriptions
     categories = {
         1: {
             "name": "Hyperthyroid",
             "description": (
-                "Hyperthyroidism is a condition in which the thyroid "
-                "gland produces more thyroid hormones than the body needs."
+                "Hyperthyroidism is a condition in which "
+                "the thyroid gland produces more thyroid "
+                "hormones than the body needs."
             )
         },
 
         2: {
             "name": "Hypothyroid",
             "description": (
-                "Hypothyroidism is a condition in which the thyroid "
-                "gland produces less thyroid hormone than the body needs."
+                "Hypothyroidism is a condition in which "
+                "the thyroid gland produces less thyroid "
+                "hormone than the body needs."
             )
         },
 
         3: {
             "name": "Normal",
             "description": (
-                "The prediction belongs to the normal thyroid category "
-                "in the dataset."
+                "The prediction belongs to the normal "
+                "thyroid category in the dataset."
             )
         }
     }
 
-    result = categories[prediction]
+    # Display result
+    if prediction in categories:
 
-    st.markdown("---")
+        result = categories[prediction]
 
-    st.markdown(
-        f"""
-        <div class="result-card">
-            <div class="result-category">
-                {result['name']}
-            </div>
+        st.markdown("---")
 
-            <p class="class-label">
-                Predicted Class: Class {prediction}
-            </p>
+        # Render prediction card
+        st.markdown(
+            f"""
+<div class="result-card">
+    <div class="result-category">
+        {result['name']}
+    </div>
+    <p class="class-label">
+        Predicted Class: Class {prediction}
+    </p>
+    <p class="result-description">
+        {result['description']}
+    </p>
+</div>
+""",
+            unsafe_allow_html=True
+        )
 
-            <p class="result-description">
-                {result['description']}
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    else:
+        st.error("Unexpected prediction class returned by the model.")
