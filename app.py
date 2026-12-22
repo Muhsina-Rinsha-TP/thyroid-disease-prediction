@@ -2,73 +2,240 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# Load trained model and selected features
-model = joblib.load("thyroid_rf_model.pkl")
-selected_features = joblib.load("selected_features.pkl")
+# ---------------- PAGE CONFIGURATION ----------------
 
 st.set_page_config(
     page_title="Thyroid Disease Prediction",
     page_icon="🩺",
-    layout="centered"
+    layout="wide"
 )
 
-st.title("🩺 Thyroid Disease Prediction")
-st.subheader("Random Forest Based Classification System")
+# ---------------- LOAD MODEL ----------------
 
-st.write(
-    "Enter the patient's information and thyroid test results "
-    "to predict the thyroid classification."
-)
+model = joblib.load("thyroid_rf_model.pkl")
+selected_features = joblib.load("selected_features.pkl")
 
-st.info("This application is an ML project demonstration, not a medical diagnosis.")
+# ---------------- CUSTOM CSS ----------------
 
-# Patient information
-st.header("👤 Patient Information")
-
-age = st.number_input(
-    "Age (years)",
-    min_value=1,
-    max_value=120,
-    value=30
-)
-
-on_thyroxine = st.selectbox(
-    "Is the patient taking thyroxine medication?",
-    ["No", "Yes"]
-)
-
-# Thyroid test information
-st.header("🧪 Thyroid Test Results")
-
-tsh = st.number_input("TSH", min_value=0.0, value=1.0)
-t3 = st.number_input("T3", min_value=0.0, value=1.0)
-tt4 = st.number_input("TT4", min_value=0.0, value=100.0)
-t4u = st.number_input("T4U", min_value=0.0, value=1.0)
-fti = st.number_input("FTI", min_value=0.0, value=100.0)
-
-# Convert inputs into original dataset column order
-input_values = {
-    0: age,
-    2: 1 if on_thyroxine == "Yes" else 0,
-    16: tsh,
-    17: t3,
-    18: tt4,
-    19: t4u,
-    20: fti
+st.markdown("""
+<style>
+.stApp {
+    background-color: #f7fbff;
 }
 
-if st.button("🔍 Predict Thyroid Condition", use_container_width=True):
+header {
+    background-color: transparent !important;
+}
 
-    input_data = pd.DataFrame(
-        [[input_values[col] for col in selected_features]],
-        columns=selected_features
+.main-title {
+    color: #123b5d;
+    font-size: 36px;
+    font-weight: 750;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #607d91;
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: #176b87;
+    font-size: 21px;
+    font-weight: 650;
+    margin-bottom: 15px;
+}
+
+div.stButton > button {
+    background: linear-gradient(90deg, #087eaa, #16a6a1);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 25px;
+    font-weight: 600;
+    width: 100%;
+}
+
+div.stButton > button:hover {
+    background: #075b7c;
+    color: white;
+}
+
+.result-card {
+    background-color: white;
+    border-left: 6px solid #16a6a1;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+}
+
+.result-category {
+    color: #087eaa;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.result-description {
+    color: #526b7c;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.class-label {
+    color: #176b87;
+    font-size: 17px;
+    font-weight: 600;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- HEADER ----------------
+
+st.markdown(
+    '<div class="main-title">🩺 Thyroid Disease Prediction</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="subtitle">Machine Learning Based Thyroid Classification System</div>',
+    unsafe_allow_html=True
+)
+
+st.divider()
+
+# ---------------- INPUT SECTION ----------------
+
+st.markdown(
+    '<div class="section-title">Enter Patient Information</div>',
+    unsafe_allow_html=True
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    age = st.number_input(
+        "Age",
+        min_value=1,
+        max_value=100,
+        value=25
     )
 
-    prediction = model.predict(input_data)
+    thyroxine = st.selectbox(
+        "Currently taking thyroxine?",
+        ["No", "Yes"]
+    )
 
-    st.success(f"Predicted Class: {prediction[0]}")
+    tsh = st.number_input(
+        "TSH Level",
+        min_value=0.0,
+        value=2.0,
+        step=0.1,
+        format="%.3f"
+    )
 
-    st.caption(
-        "The predicted class is the model's output. "
-        "Please refer to the dataset documentation for its clinical meaning."
+    t3 = st.number_input(
+        "T3 Level",
+        min_value=0.0,
+        value=2.5,
+        step=0.1,
+        format="%.3f"
+    )
+
+with col2:
+    tt4 = st.number_input(
+        "TT4 Level",
+        min_value=0.0,
+        value=100.0,
+        step=1.0
+    )
+
+    t4u = st.number_input(
+        "T4U Level",
+        min_value=0.0,
+        value=1.0,
+        step=0.1,
+        format="%.3f"
+    )
+
+    fti = st.number_input(
+        "FTI Level",
+        min_value=0.0,
+        value=100.0,
+        step=1.0
+    )
+
+st.write("")
+
+# ---------------- PREDICTION ----------------
+
+if st.button("Predict Thyroid Category"):
+
+    # Build input using the original training column indexes.
+    input_data = pd.DataFrame([{
+        16: tsh,
+        20: fti,
+        18: tt4,
+        17: t3,
+        19: t4u,
+        0: age,
+        2: 1 if thyroxine == "Yes" else 0
+    }])
+
+    # Keep the exact feature order used during training.
+    input_data = input_data[selected_features]
+
+    prediction = int(model.predict(input_data)[0])
+
+    # UCI ann-thyroid class mapping
+    categories = {
+        1: {
+            "name": "Hyperthyroid",
+            "description": (
+                "Hyperthyroidism is a condition in which the thyroid "
+                "gland produces more thyroid hormones than the body needs."
+            )
+        },
+
+        2: {
+            "name": "Hypothyroid",
+            "description": (
+                "Hypothyroidism is a condition in which the thyroid "
+                "gland produces less thyroid hormone than the body needs."
+            )
+        },
+
+        3: {
+            "name": "Normal",
+            "description": (
+                "The prediction belongs to the normal thyroid category "
+                "in the dataset."
+            )
+        }
+    }
+
+    result = categories[prediction]
+
+    st.markdown("---")
+
+    st.markdown(
+        f"""
+        <div class="result-card">
+            <div class="result-category">
+                {result['name']}
+            </div>
+
+            <p class="class-label">
+                Predicted Class: Class {prediction}
+            </p>
+
+            <p class="result-description">
+                {result['description']}
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
