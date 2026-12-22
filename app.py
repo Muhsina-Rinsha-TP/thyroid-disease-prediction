@@ -80,12 +80,15 @@ div.stButton > button:hover {
 
 /* Result Card */
 .result-card {
-    background-color: white;
+    background-color: #ffffff;
+    border: 1px solid #d5e8f0;
     border-left: 6px solid #16a6a1;
-    border-radius: 12px;
-    padding: 25px;
-    margin-top: 20px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0px 4px 18px rgba(18, 59, 93, 0.10);
+    max-width: 850px;
 }
 
 /* Result Category */
@@ -109,6 +112,7 @@ div.stButton > button:hover {
     font-size: 16px;
     line-height: 1.6;
     margin-top: 12px;
+    margin-bottom: 0;
 }
 
 </style>
@@ -256,21 +260,13 @@ if st.button("Predict Thyroid Category"):
 
         st.markdown("---")
 
-        # Render prediction card
+        # Prediction Result Card
         st.markdown(
-            f"""
-<div class="result-card">
-    <div class="result-category">
-        {result['name']}
-    </div>
-    <p class="class-label">
-        Predicted Class: Class {prediction}
-    </p>
-    <p class="result-description">
-        {result['description']}
-    </p>
-</div>
-""",
+            f"""<div class="result-card">
+<div class="result-category">{result['name']}</div>
+<p class="class-label">Predicted Class: Class {prediction}</p>
+<p class="result-description">{result['description']}</p>
+</div>""",
             unsafe_allow_html=True
         )
 
