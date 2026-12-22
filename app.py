@@ -127,10 +127,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.markdown(
-    '<div class="subtitle">Machine Learning Based Thyroid Classification System</div>',
-    unsafe_allow_html=True
-)
+
 
 st.divider()
 
